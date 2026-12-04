@@ -112,6 +112,7 @@ function updateHUD() {
     seamsText.textContent = seams + "/" + targetSeams;
 
     spoolFill.style.width = spool + "%";
+    spoolFill.parentElement.setAttribute("aria-valuenow", Math.round(spool));
 
     if (spool > 50) {
         spoolFill.style.background = "#55d68b";
