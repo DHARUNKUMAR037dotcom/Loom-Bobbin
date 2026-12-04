@@ -611,6 +611,11 @@ pauseBtn.addEventListener("click", togglePause);
 document.addEventListener("visibilitychange", () => {
     if (document.hidden && running) togglePause();
 });
+window.addEventListener("blur", () => {
+    moveLeft = false;
+    moveRight = false;
+    if (running) togglePause();
+});
 
 document.getElementById("restartBtn").addEventListener("click", () => {
     resetGame();
