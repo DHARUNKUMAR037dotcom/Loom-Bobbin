@@ -354,11 +354,11 @@ function windThread() {
 
     if (barrierPhase === 1) cost = 2.5;
 
-    spool -= cost;
-
-    // Red barrier damages thread
-    if (barrierPhase === 0) {
-        spool -= 1.5;
+    spool = Math.max(0, spool - cost - (barrierPhase === 0 ? 1.5 : 0));
+    if (spool === 0) {
+        updateHUD();
+        loseGame();
+        return;
     }
 
     // Move shuttle toward bobbin
