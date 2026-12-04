@@ -9,26 +9,26 @@
 </head>
 <body>
 
-<div class="game-container">
+<main class="game-container">
 
     <header>
         <h1>🧵 LOOM BOBBIN</h1>
         <p>A Tapestry Weaving Adventure</p>
     </header>
 
-    <div class="hud">
+    <section class="hud" aria-label="Game status" aria-live="polite">
         <div>LEVEL: <span id="level">1</span></div>
         <div>SCORE: <span id="score">0</span></div>
         <div>SPOOL: <span id="spool">100</span>%</div>
         <div>SEAMS: <span id="seams">0</span>/5</div>
-    </div>
+    </section>
 
     <div class="spool-bar">
         <div id="spoolFill"></div>
     </div>
 
-    <div class="game-area">
-        <canvas id="gameCanvas" width="900" height="520"></canvas>
+    <section class="game-area" aria-label="Game board">
+        <canvas id="gameCanvas" width="900" height="520" aria-label="Loom Bobbin game board"></canvas>
 
         <div class="overlay" id="overlay">
             <h2 id="overlayTitle">LOOM BOBBIN</h2>
@@ -36,8 +36,8 @@
                 Wind the thread and complete the seam patterns!
             </p>
             <button id="startBtn">START GAME</button>
-        </div>
-    </div>
+        </section>
+    </main>
 
     <div class="instructions">
         <h3>How to Play</h3>
