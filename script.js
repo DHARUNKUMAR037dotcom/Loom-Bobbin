@@ -4,6 +4,7 @@ const ctx = canvas.getContext("2d");
 
 const levelText = document.getElementById("level");
 const scoreText = document.getElementById("score");
+const bestScoreText = document.getElementById("bestScore");
 const spoolText = document.getElementById("spool");
 const seamsText = document.getElementById("seams");
 const spoolFill = document.getElementById("spoolFill");
@@ -16,6 +17,8 @@ const pauseBtn = document.getElementById("pauseBtn");
 
 let level = 1;
 let score = 0;
+const storedBestScore = Number(localStorage.getItem("loomBobbinBestScore"));
+let bestScore = Number.isFinite(storedBestScore) ? storedBestScore : 0;
 let spool = 100;
 let seams = 0;
 let targetSeams = 5;
@@ -110,6 +113,7 @@ function setupLevel() {
 function updateHUD() {
     levelText.textContent = level;
     scoreText.textContent = score;
+    bestScoreText.textContent = bestScore;
     spoolText.textContent = Math.ceil(spool);
     seamsText.textContent = seams + "/" + targetSeams;
 
@@ -379,6 +383,10 @@ function windThread() {
         if (success) {
             seams++;
             score += 100;
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem("loomBobbinBestScore", String(bestScore));
+            }
 
             thread = [];
 
