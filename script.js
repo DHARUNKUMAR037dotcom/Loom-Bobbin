@@ -60,6 +60,7 @@ function setupLevel() {
     running = false;
     paused = false;
     gameEnded = false;
+    pauseBtn.disabled = true;
 
     spool = 100;
     seams = 0;
@@ -491,6 +492,7 @@ function updateScale(delta) {
 
 function levelComplete() {
     running = false;
+    pauseBtn.disabled = true;
 
     overlay.style.display = "flex";
     overlayTitle.textContent = "LEVEL COMPLETED!";
@@ -510,6 +512,7 @@ function levelComplete() {
 function winGame() {
     running = false;
     gameEnded = true;
+    pauseBtn.disabled = true;
 
     overlay.style.display = "flex";
     overlayTitle.textContent = "🏆 YOU WIN!";
@@ -527,6 +530,7 @@ function winGame() {
 function loseGame() {
     running = false;
     gameEnded = true;
+    pauseBtn.disabled = true;
 
     overlay.style.display = "flex";
     overlayTitle.textContent = "GAME OVER";
