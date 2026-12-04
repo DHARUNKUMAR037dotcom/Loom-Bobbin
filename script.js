@@ -8,6 +8,7 @@ const bestScoreText = document.getElementById("bestScore");
 const spoolText = document.getElementById("spool");
 const seamsText = document.getElementById("seams");
 const spoolFill = document.getElementById("spoolFill");
+const seamFill = document.getElementById("seamFill");
 
 const overlay = document.getElementById("overlay");
 const overlayTitle = document.getElementById("overlayTitle");
@@ -119,6 +120,9 @@ function updateHUD() {
 
     spoolFill.style.width = spool + "%";
     spoolFill.parentElement.setAttribute("aria-valuenow", Math.round(spool));
+    seamFill.style.width = (seams / targetSeams) * 100 + "%";
+    seamFill.parentElement.setAttribute("aria-valuemax", targetSeams);
+    seamFill.parentElement.setAttribute("aria-valuenow", seams);
 
     if (spool > 50) {
         spoolFill.style.background = "#55d68b";

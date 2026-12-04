@@ -49,7 +49,7 @@ header p {
     font-weight: bold;
 }
 
-.spool-bar {
+.spool-bar, .seam-bar {
     height: 12px;
     background: #211b28;
     border-radius: 20px;
@@ -57,10 +57,23 @@ header p {
     margin-bottom: 12px;
 }
 
-#spoolFill {
+.seam-bar {
+    margin-bottom: 16px;
+}
+
+#spoolFill, #seamFill {
     height: 100%;
     width: 100%;
+}
+
+#spoolFill {
     background: #55d68b;
+    transition: width 0.2s;
+}
+
+#seamFill {
+    width: 0;
+    background: #52c9cc;
     transition: width 0.2s;
 }
 
