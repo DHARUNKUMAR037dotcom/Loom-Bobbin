@@ -24,6 +24,7 @@ let running = false;
 let paused = false;
 let gameEnded = false;
 let animationId = null;
+let startAction = startGame;
 
 let shuttle = {
     x: 450,
@@ -103,6 +104,7 @@ function setupLevel() {
         : "Final challenge! Avoid tangled warp threads and complete 8 seams.";
 
     startBtn.textContent = "START LEVEL " + level;
+    startAction = startGame;
 }
 
 function updateHUD() {
@@ -489,11 +491,10 @@ function levelComplete() {
 
     startBtn.textContent = "PLAY LEVEL 2";
 
-    startBtn.onclick = () => {
+    startAction = () => {
         level = 2;
         setupLevel();
         startGame();
-        startBtn.onclick = null;
     };
 }
 
@@ -508,8 +509,7 @@ function winGame() {
         "You mastered the Loom Bobbin adventure! Final score: " + score;
 
     startBtn.textContent = "PLAY AGAIN";
-    startBtn.onclick = () => {
-        startBtn.onclick = null;
+    startAction = () => {
         resetGame();
         startGame();
     };
@@ -527,8 +527,7 @@ function loseGame() {
 
     startBtn.textContent = "RESTART GAME";
 
-    startBtn.onclick = () => {
-        startBtn.onclick = null;
+    startAction = () => {
         resetGame();
         startGame();
     };
@@ -592,7 +591,6 @@ document.addEventListener("visibilitychange", () => {
 });
 
 document.getElementById("restartBtn").addEventListener("click", () => {
-    startBtn.onclick = null;
     resetGame();
 });
 
@@ -603,7 +601,7 @@ document.getElementById("nextBtn").addEventListener("click", () => {
     }
 });
 
-startBtn.addEventListener("click", startGame);
+startBtn.addEventListener("click", () => startAction());
 
 // Initial screen
 setupLevel();
