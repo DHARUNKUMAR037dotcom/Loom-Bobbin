@@ -404,9 +404,9 @@ function createParticles(x, y) {
     }
 }
 
-function updateObstacles() {
+function updateObstacles(delta) {
     obstacles.forEach(obstacle => {
-        obstacle.x += obstacle.speed;
+        obstacle.x += obstacle.speed * delta;
 
         if (obstacle.x > 850 || obstacle.x < 50) {
             obstacle.speed *= -1;
@@ -423,39 +423,39 @@ function updateObstacles() {
     });
 }
 
-function update() {
+function update(delta) {
     if (!running) return;
 
     if (moveLeft) {
-        shuttle.x -= shuttle.speed;
+        shuttle.x -= shuttle.speed * delta;
     }
 
     if (moveRight) {
-        shuttle.x += shuttle.speed;
+        shuttle.x += shuttle.speed * delta;
     }
 
     shuttle.x = Math.max(70, Math.min(830, shuttle.x));
 
-    phaseTimer++;
+    phaseTimer += delta;
 
     if (phaseTimer > 180) {
         barrierPhase = (barrierPhase + 1) % 3;
         phaseTimer = 0;
     }
 
-    if (windCooldown > 0) windCooldown--;
+    windCooldown = Math.max(0, windCooldown - delta);
 
-    updateObstacles();
+    updateObstacles(delta);
 
     particles.forEach(particle => {
-        particle.life--;
-        particle.y -= 1;
+        particle.life -= delta;
+        particle.y -= delta;
     });
 
     particles = particles.filter(p => p.life > 0);
 
     // Gradually consume spool
-    spool -= level === 1 ? 0.015 : 0.025;
+    spool -= (level === 1 ? 0.015 : 0.025) * delta;
 
     if (spool <= 0) {
         spool = 0;
@@ -471,23 +471,10 @@ function gameLoop(timestamp) {
     const delta = lastTime ? Math.min((timestamp - lastTime) / 16.67, 2) : 1;
     lastTime = timestamp;
 
-    updateScale(delta);
+    update(delta);
     draw();
 
     animationId = requestAnimationFrame(gameLoop);
-}
-
-function updateScale(delta) {
-    const oldSpeed = shuttle.speed;
-
-    update();
-    
-    // Keep movement speed consistent with frame rate
-    shuttle.speed = oldSpeed * delta;
-    
-    if (moveLeft || moveRight) {
-        shuttle.speed = oldSpeed;
-    }
 }
 
 function levelComplete() {
