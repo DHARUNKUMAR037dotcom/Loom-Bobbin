@@ -1,0 +1,169 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #201329, #493044);
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+}
+
+.game-container {
+    width: 950px;
+    max-width: 100%;
+    text-align: center;
+}
+
+header {
+    padding: 15px;
+}
+
+header h1 {
+    color: #f5c66a;
+    font-size: 34px;
+    letter-spacing: 3px;
+}
+
+header p {
+    color: #dbc7b1;
+    margin-top: 8px;
+}
+
+.hud {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: #35243c;
+    padding: 15px;
+    border: 2px solid #b98b52;
+    border-radius: 10px;
+    margin: 15px 0 8px;
+    font-weight: bold;
+}
+
+.spool-bar {
+    height: 12px;
+    background: #211b28;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+#spoolFill {
+    height: 100%;
+    width: 100%;
+    background: #55d68b;
+    transition: width 0.2s;
+}
+
+.game-area {
+    position: relative;
+    border: 5px solid #b98b52;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #392a35;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 12, 25, 0.90);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    gap: 18px;
+}
+
+.overlay h2 {
+    color: #f5c66a;
+    font-size: 35px;
+}
+
+.overlay p {
+    max-width: 450px;
+    line-height: 1.6;
+}
+
+button {
+    background: #c18a4a;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #e5a957;
+    transform: scale(1.04);
+}
+
+.instructions {
+    margin: 18px 0;
+    padding: 15px;
+    background: #35243c;
+    border-radius: 10px;
+    text-align: left;
+    line-height: 1.8;
+}
+
+.instructions h3 {
+    color: #f5c66a;
+    margin-bottom: 8px;
+}
+
+.controls, .bottom-controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 15px 0;
+}
+
+#windBtn {
+    background: #388f91;
+}
+
+#restartBtn {
+    background: #8b526a;
+}
+
+#nextBtn {
+    background: #438b65;
+}
+
+@media(max-width: 600px) {
+    header h1 {
+        font-size: 25px;
+    }
+
+    .hud {
+        font-size: 12px;
+    }
+
+    button {
+        padding: 10px 13px;
+    }
+
+    .overlay h2 {
+        font-size: 24px;
+    }
+}

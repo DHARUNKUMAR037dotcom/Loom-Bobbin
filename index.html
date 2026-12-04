@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G1046 - Loom Bobbin</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="game-container">
+
+    <header>
+        <h1>🧵 LOOM BOBBIN</h1>
+        <p>A Tapestry Weaving Adventure</p>
+    </header>
+
+    <div class="hud">
+        <div>LEVEL: <span id="level">1</span></div>
+        <div>SCORE: <span id="score">0</span></div>
+        <div>SPOOL: <span id="spool">100</span>%</div>
+        <div>SEAMS: <span id="seams">0</span>/5</div>
+    </div>
+
+    <div class="spool-bar">
+        <div id="spoolFill"></div>
+    </div>
+
+    <div class="game-area">
+        <canvas id="gameCanvas" width="900" height="520"></canvas>
+
+        <div class="overlay" id="overlay">
+            <h2 id="overlayTitle">LOOM BOBBIN</h2>
+            <p id="overlayMessage">
+                Wind the thread and complete the seam patterns!
+            </p>
+            <button id="startBtn">START GAME</button>
+        </div>
+    </div>
+
+    <div class="instructions">
+        <h3>How to Play</h3>
+        <p>🖱️ Click or press SPACE to wind the bobbin.</p>
+        <p>⌨️ Use LEFT and RIGHT arrows to move the shuttle.</p>
+        <p>🔴 Red: Dangerous | 🟠 Amber: Slow | 🔵 Cyan: Safe</p>
+        <p>🎯 Complete 5 seams before your spool becomes empty.</p>
+    </div>
+
+    <div class="controls">
+        <button id="leftBtn">◀ LEFT</button>
+        <button id="windBtn">🧵 WIND THREAD</button>
+        <button id="rightBtn">RIGHT ▶</button>
+    </div>
+
+    <div class="bottom-controls">
+        <button id="restartBtn">↻ RESTART</button>
+        <button id="nextBtn">NEXT LEVEL</button>
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
