@@ -572,20 +572,25 @@ canvas.addEventListener("click", () => {
     windThread();
 });
 
-document.getElementById("leftBtn").addEventListener("pointerdown", () => {
-    moveLeft = true;
-});
+[
+    { id: "leftBtn", direction: "left" },
+    { id: "rightBtn", direction: "right" }
+].forEach(({ id, direction }) => {
+    const button = document.getElementById(id);
+    const setMoving = moving => {
+        if (direction === "left") moveLeft = moving;
+        else moveRight = moving;
+    };
 
-document.getElementById("leftBtn").addEventListener("pointerup", () => {
-    moveLeft = false;
-});
+    button.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        button.setPointerCapture(event.pointerId);
+        setMoving(true);
+    });
 
-document.getElementById("rightBtn").addEventListener("pointerdown", () => {
-    moveRight = true;
-});
-
-document.getElementById("rightBtn").addEventListener("pointerup", () => {
-    moveRight = false;
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(eventName => {
+        button.addEventListener(eventName, () => setMoving(false));
+    });
 });
 
 document.getElementById("windBtn").addEventListener("click", windThread);
@@ -604,21 +609,6 @@ document.getElementById("nextBtn").addEventListener("click", () => {
 });
 
 startBtn.addEventListener("click", startGame);
-
-// Stop button movement when pointer leaves
-["leftBtn", "rightBtn"].forEach(id => {
-    const button = document.getElementById(id);
-
-    button.addEventListener("pointerleave", () => {
-        moveLeft = false;
-        moveRight = false;
-    });
-
-    button.addEventListener("pointercancel", () => {
-        moveLeft = false;
-        moveRight = false;
-    });
-});
 
 // Initial screen
 setupLevel();
