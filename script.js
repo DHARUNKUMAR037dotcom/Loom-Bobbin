@@ -544,13 +544,22 @@ function loseGame() {
 
 // Keyboard controls
 document.addEventListener("keydown", e => {
-    if (e.code === "ArrowLeft") moveLeft = true;
-    if (e.code === "ArrowRight") moveRight = true;
+    if (e.code === "ArrowLeft") {
+        e.preventDefault();
+        moveLeft = true;
+    }
+
+    if (e.code === "ArrowRight") {
+        e.preventDefault();
+        moveRight = true;
+    }
 
     if (e.code === "Space") {
         e.preventDefault();
         windThread();
     }
+
+    if (e.code === "KeyP" && !e.repeat) togglePause();
 });
 
 document.addEventListener("keyup", e => {
