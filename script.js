@@ -586,6 +586,9 @@ canvas.addEventListener("click", () => {
 
 document.getElementById("windBtn").addEventListener("click", windThread);
 pauseBtn.addEventListener("click", togglePause);
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden && running) togglePause();
+});
 
 document.getElementById("restartBtn").addEventListener("click", () => {
     startBtn.onclick = null;
