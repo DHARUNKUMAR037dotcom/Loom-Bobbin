@@ -16,6 +16,7 @@ const overlayTitle = document.getElementById("overlayTitle");
 const overlayMessage = document.getElementById("overlayMessage");
 const startBtn = document.getElementById("startBtn");
 const pauseBtn = document.getElementById("pauseBtn");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let level = 1;
 let score = 0;
@@ -417,6 +418,8 @@ function windThread() {
 }
 
 function createParticles(x, y) {
+    if (reducedMotion) return;
+
     for (let i = 0; i < 6; i++) {
         particles.push({
             x: x + Math.random() * 20 - 10,

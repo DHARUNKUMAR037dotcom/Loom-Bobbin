@@ -143,8 +143,8 @@ button:disabled {
 
 @media (hover: hover) {
     button:hover:not(:disabled) {
-    background: #e5a957;
-    transform: scale(1.04);
+        background: #e5a957;
+        transform: scale(1.04);
     }
 }
 
@@ -190,6 +190,15 @@ button:disabled {
 @media(max-width: 600px) {
     body {
         padding: 10px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            scroll-behavior: auto !important;
+            transition-duration: 0.01ms !important;
+        }
     }
 
     .game-container {
