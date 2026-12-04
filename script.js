@@ -12,6 +12,7 @@ const overlay = document.getElementById("overlay");
 const overlayTitle = document.getElementById("overlayTitle");
 const overlayMessage = document.getElementById("overlayMessage");
 const startBtn = document.getElementById("startBtn");
+const pauseBtn = document.getElementById("pauseBtn");
 
 let level = 1;
 let score = 0;
@@ -20,6 +21,7 @@ let seams = 0;
 let targetSeams = 5;
 
 let running = false;
+let paused = false;
 let gameEnded = false;
 let animationId = null;
 
@@ -56,6 +58,7 @@ function resetGame() {
 
 function setupLevel() {
     running = false;
+    paused = false;
     gameEnded = false;
 
     spool = 100;
@@ -121,12 +124,31 @@ function updateHUD() {
 function startGame() {
     if (gameEnded) return;
 
+    paused = false;
     running = true;
     lastTime = 0;
     overlay.style.display = "none";
+    pauseBtn.disabled = false;
+    pauseBtn.textContent = "Ⅱ PAUSE";
 
     cancelAnimationFrame(animationId);
     animationId = requestAnimationFrame(gameLoop);
+}
+
+function togglePause() {
+    if (running) {
+        running = false;
+        paused = true;
+        cancelAnimationFrame(animationId);
+        overlayTitle.textContent = "GAME PAUSED";
+        overlayMessage.textContent = "Take a breather. Resume when you are ready.";
+        startBtn.textContent = "RESUME GAME";
+        overlay.style.display = "flex";
+        pauseBtn.textContent = "▶ RESUME";
+        return;
+    }
+
+    if (paused) startGame();
 }
 
 function drawBackground() {
@@ -558,6 +580,7 @@ document.getElementById("rightBtn").addEventListener("pointerup", () => {
 });
 
 document.getElementById("windBtn").addEventListener("click", windThread);
+pauseBtn.addEventListener("click", togglePause);
 
 document.getElementById("restartBtn").addEventListener("click", () => {
     startBtn.onclick = null;
