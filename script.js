@@ -440,7 +440,7 @@ function updateObstacles(delta) {
             Math.abs(shuttle.y - obstacle.y) < 25;
 
         if (collision) {
-            spool -= 0.08;
+            spool -= 0.08 * delta;
         }
     });
 }
