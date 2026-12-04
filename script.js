@@ -9,6 +9,7 @@ const spoolText = document.getElementById("spool");
 const seamsText = document.getElementById("seams");
 const spoolFill = document.getElementById("spoolFill");
 const seamFill = document.getElementById("seamFill");
+const gameStatus = document.getElementById("gameStatus");
 
 const overlay = document.getElementById("overlay");
 const overlayTitle = document.getElementById("overlayTitle");
@@ -109,6 +110,7 @@ function setupLevel() {
 
     startBtn.textContent = "START LEVEL " + level;
     startAction = startGame;
+    gameStatus.textContent = "Complete " + targetSeams + " seams to finish this level.";
 }
 
 function updateHUD() {
@@ -387,6 +389,7 @@ function windThread() {
         if (success) {
             seams++;
             score += 100;
+            gameStatus.textContent = "Seam complete! Keep weaving.";
             if (score > bestScore) {
                 bestScore = score;
                 localStorage.setItem("loomBobbinBestScore", String(bestScore));
@@ -403,6 +406,10 @@ function windThread() {
                     winGame();
                 }
             }
+        } else {
+            thread = [];
+            shuttle.x = 450;
+            gameStatus.textContent = "The thread slipped. Wind again to start a new seam.";
         }
     }
 

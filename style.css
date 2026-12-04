@@ -61,6 +61,13 @@ header p {
     margin-bottom: 16px;
 }
 
+.game-status {
+    min-height: 1.5em;
+    margin: -4px 0 12px;
+    color: #e8c18b;
+    font-weight: bold;
+}
+
 #spoolFill, #seamFill {
     height: 100%;
     width: 100%;
