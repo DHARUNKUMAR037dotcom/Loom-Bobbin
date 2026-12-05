@@ -1,74 +1,71 @@
-
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>G1046 - Loom Bobbin</title>
+    <title>Loom Bobbin - G1046</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body><main class="game-container"><header>
+    <h1>🧵 LOOM BOBBIN</h1>
+    <p>A Tapestry Weaving Adventure</p>
+</header>
 
-<main class="game-container">
+<section class="hud">
+    <div>LEVEL: <span id="level">1</span></div>
+    <div>SCORE: <span id="score">0</span></div>
+    <div>BEST: <span id="bestScore">0</span></div>
+    <div>SPOOL: <span id="spool">100</span>%</div>
+    <div>SEAMS: <span id="seams">0/5</span></div>
+</section>
 
-    <header>
-        <h1>🧵 LOOM BOBBIN</h1>
-        <p>A Tapestry Weaving Adventure</p>
-    </header>
-
-    <section class="hud" aria-label="Game status" aria-live="polite">
-        <div>LEVEL: <span id="level">1</span></div>
-        <div>SCORE: <span id="score">0</span></div>
-        <div>BEST: <span id="bestScore">0</span></div>
-        <div>SPOOL: <span id="spool">100</span>%</div>
-        <div>SEAMS: <span id="seams">0</span>/5</div>
-    </section>
-
-    <div class="spool-bar" role="progressbar" aria-label="Thread spool remaining"
-         aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
-        <div id="spoolFill"></div>
-    </div>
-    <div class="seam-bar" role="progressbar" aria-label="Seams completed"
-         aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
-        <div id="seamFill"></div>
-    </div>
-    <p class="game-status" id="gameStatus" aria-live="polite">Start weaving to build your first seam.</p>
-
-    <section class="game-area" aria-label="Game board">
-        <canvas id="gameCanvas" width="900" height="520" tabindex="0"
-                aria-label="Loom Bobbin game board. Use arrow keys to move and Space to wind."></canvas>
-
-        <div class="overlay" id="overlay">
-            <h2 id="overlayTitle">LOOM BOBBIN</h2>
-            <p id="overlayMessage">
-                Wind the thread and complete the seam patterns!
-            </p>
-            <button type="button" id="startBtn">START GAME</button>
-        </section>
-    </main>
-
-    <div class="instructions">
-        <h3>How to Play</h3>
-        <p>🖱️ Click or press SPACE to wind the bobbin.</p>
-        <p>⌨️ Use LEFT and RIGHT arrows to move the shuttle; press P to pause.</p>
-        <p>🔴 Red: Dangerous | 🟠 Amber: Slow | 🔵 Cyan: Safe</p>
-        <p>🎯 Complete 5 seams before your spool becomes empty.</p>
-    </div>
-
-    <div class="controls">
-        <button type="button" id="leftBtn" aria-label="Move shuttle left">◀ LEFT</button>
-        <button type="button" id="windBtn">🧵 WIND THREAD</button>
-        <button type="button" id="rightBtn" aria-label="Move shuttle right">RIGHT ▶</button>
-    </div>
-
-    <div class="bottom-controls">
-        <button type="button" id="pauseBtn" disabled>Ⅱ PAUSE</button>
-        <button type="button" id="restartBtn">↻ RESTART</button>
-        <button type="button" id="nextBtn">NEXT LEVEL</button>
-    </div>
-
+<div class="spool-bar">
+    <div id="spoolFill"></div>
 </div>
 
-<script src="script.js"></script>
-</body>
+<div class="seam-bar">
+    <div id="seamFill"></div>
+</div>
+
+<p id="gameStatus">Start weaving to build your first seam.</p>
+
+<section class="game-area">
+
+    <canvas id="gameCanvas" width="900" height="520"></canvas>
+
+    <div class="overlay" id="overlay">
+        <h2 id="overlayTitle">LOOM BOBBIN</h2>
+
+        <p id="overlayMessage">
+            Wind the thread and complete the seam patterns!
+        </p>
+
+        <button id="startBtn">START GAME</button>
+    </div>
+
+</section>
+
+<section class="instructions">
+    <h3>🎮 How to Play</h3>
+    <p>⬅️ LEFT ARROW - Move left</p>
+    <p>➡️ RIGHT ARROW - Move right</p>
+    <p>🧵 SPACE - Wind thread</p>
+    <p>🔴 Red - Dangerous</p>
+    <p>🟠 Amber - Slow</p>
+    <p>🔵 Cyan - Safe</p>
+    <p>🎯 Complete all seams to win.</p>
+</section>
+
+<section class="controls">
+    <button id="leftBtn">◀ LEFT</button>
+    <button id="windBtn">🧵 WIND THREAD</button>
+    <button id="rightBtn">RIGHT ▶</button>
+</section>
+
+<section class="bottom-controls">
+    <button id="pauseBtn" disabled>Ⅱ PAUSE</button>
+    <button id="restartBtn">↻ RESTART</button>
+    <button id="nextBtn" disabled>NEXT LEVEL</button>
+</section>
+
+</main><script src="script.js"></script></body>
 </html>

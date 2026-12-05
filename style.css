@@ -1,237 +1,206 @@
-
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  }
 
 body {
-    font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #201329, #493044);
-    color: white;
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    padding: 20px;
+font-family: Arial, sans-serif;
+background: linear-gradient(135deg, #201329, #493044);
+color: white;
+min-height: 100vh;
+padding: 20px;
 }
 
 .game-container {
-    width: 950px;
-    max-width: 100%;
-    text-align: center;
+width: 950px;
+max-width: 100%;
+margin: auto;
+text-align: center;
 }
 
 header {
-    padding: 15px;
+padding: 15px;
 }
 
 header h1 {
-    color: #f5c66a;
-    font-size: 34px;
-    letter-spacing: 3px;
+color: #f5c66a;
+font-size: 34px;
+letter-spacing: 3px;
 }
 
 header p {
-    color: #dbc7b1;
-    margin-top: 8px;
+color: #dbc7b1;
+margin-top: 8px;
 }
 
 .hud {
-    display: flex;
-    justify-content: space-around;
-    flex-wrap: wrap;
-    gap: 10px;
-    background: #35243c;
-    padding: 15px;
-    border: 2px solid #b98b52;
-    border-radius: 10px;
-    margin: 15px 0 8px;
-    font-weight: bold;
+display: flex;
+justify-content: space-around;
+flex-wrap: wrap;
+gap: 12px;
+background: #35243c;
+padding: 15px;
+border: 2px solid #b98b52;
+border-radius: 10px;
+margin: 15px 0;
+font-weight: bold;
 }
 
-.spool-bar, .seam-bar {
-    height: 12px;
-    background: #211b28;
-    border-radius: 20px;
-    overflow: hidden;
-    margin-bottom: 12px;
-}
-
+.spool-bar,
 .seam-bar {
-    margin-bottom: 16px;
+height: 13px;
+background: #211b28;
+border-radius: 20px;
+overflow: hidden;
+margin-bottom: 12px;
 }
 
-.game-status {
-    min-height: 1.5em;
-    margin: -4px 0 12px;
-    color: #e8c18b;
-    font-weight: bold;
-}
-
-#spoolFill, #seamFill {
-    height: 100%;
-    width: 100%;
+#spoolFill,
+#seamFill {
+height: 100%;
+width: 100%;
+transition: width 0.2s;
 }
 
 #spoolFill {
-    background: #55d68b;
-    transition: width 0.2s;
+background: #55d68b;
 }
 
 #seamFill {
-    width: 0;
-    background: #52c9cc;
-    transition: width 0.2s;
+width: 0;
+background: #52c9cc;
+}
+
+#gameStatus {
+color: #e8c18b;
+margin: 12px;
+min-height: 20px;
+font-weight: bold;
 }
 
 .game-area {
-    position: relative;
-    border: 5px solid #b98b52;
-    border-radius: 12px;
-    overflow: hidden;
-    background: #392a35;
+position: relative;
+border: 5px solid #b98b52;
+border-radius: 12px;
+overflow: hidden;
+background: #392a35;
 }
 
 canvas {
-    display: block;
-    width: 100%;
-    height: auto;
+display: block;
+width: 100%;
+height: auto;
 }
 
 .overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(20, 12, 25, 0.90);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    gap: 18px;
+position: absolute;
+inset: 0;
+background: rgba(20, 12, 25, 0.90);
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+padding: 20px;
+gap: 18px;
 }
 
 .overlay h2 {
-    color: #f5c66a;
-    font-size: 35px;
+color: #f5c66a;
+font-size: 35px;
 }
 
 .overlay p {
-    max-width: 450px;
-    line-height: 1.6;
+max-width: 450px;
+line-height: 1.6;
 }
 
 button {
-    background: #c18a4a;
-    color: white;
-    border: none;
-    padding: 12px 22px;
-    border-radius: 7px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.2s;
+background: #c18a4a;
+color: white;
+border: none;
+padding: 12px 22px;
+border-radius: 7px;
+font-weight: bold;
+cursor: pointer;
+touch-action: none;
 }
 
-button:focus-visible {
-    outline: 3px solid #fff0bf;
-    outline-offset: 3px;
+button:hover:not(:disabled) {
+background: #e5a957;
 }
 
 button:disabled {
-    cursor: not-allowed;
-    opacity: 0.55;
-}
-
-@media (hover: hover) {
-    button:hover:not(:disabled) {
-        background: #e5a957;
-        transform: scale(1.04);
-    }
+opacity: 0.5;
+cursor: not-allowed;
 }
 
 .instructions {
-    margin: 18px 0;
-    padding: 15px;
-    background: #35243c;
-    border-radius: 10px;
-    text-align: left;
-    line-height: 1.8;
+margin: 18px 0;
+padding: 15px;
+background: #35243c;
+border-radius: 10px;
+text-align: left;
+line-height: 1.8;
 }
 
 .instructions h3 {
-    color: #f5c66a;
-    margin-bottom: 8px;
+color: #f5c66a;
+margin-bottom: 8px;
 }
 
-.controls, .bottom-controls {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin: 15px 0;
-}
-
-.controls button {
-    touch-action: none;
-    min-width: 90px;
+.controls,
+.bottom-controls {
+display: flex;
+justify-content: center;
+flex-wrap: wrap;
+gap: 12px;
+margin: 15px 0;
 }
 
 #windBtn {
-    background: #388f91;
+background: #388f91;
 }
 
 #restartBtn {
-    background: #8b526a;
+background: #8b526a;
 }
 
 #nextBtn {
-    background: #438b65;
+background: #438b65;
 }
 
 @media(max-width: 600px) {
-    body {
-        padding: 10px;
-    }
 
-    @media (prefers-reduced-motion: reduce) {
-        *,
-        *::before,
-        *::after {
-            scroll-behavior: auto !important;
-            transition-duration: 0.01ms !important;
-        }
-    }
+body {
+    padding: 10px;
+}
 
-    .game-container {
-        width: 100%;
-    }
+header h1 {
+    font-size: 25px;
+}
 
-    header h1 {
-        font-size: 25px;
-    }
+.hud {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    font-size: 12px;
+}
 
-    .hud {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        font-size: 12px;
-        padding: 12px 8px;
-    }
+button {
+    padding: 10px 12px;
+}
 
-    button {
-        padding: 10px 13px;
-    }
+.controls button {
+    flex: 1;
+    min-width: 0;
+}
 
-    .controls button {
-        flex: 1 1 28%;
-        min-width: 0;
-        padding: 10px 6px;
-    }
+.overlay h2 {
+    font-size: 24px;
+}
 
-    .instructions {
-        padding: 12px;
-        font-size: 14px;
-    }
+.instructions {
+    font-size: 14px;
+}
 
-    .overlay h2 {
-        font-size: 24px;
-    }
 }

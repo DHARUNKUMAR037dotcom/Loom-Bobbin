@@ -1,27 +1,29 @@
-
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-const levelText = document.getElementById("level");
-const scoreText = document.getElementById("score");
-const bestScoreText = document.getElementById("bestScore");
-const spoolText = document.getElementById("spool");
-const seamsText = document.getElementById("seams");
-const spoolFill = document.getElementById("spoolFill");
-const seamFill = document.getElementById("seamFill");
-const gameStatus = document.getElementById("gameStatus");
+const $ = id => document.getElementById(id);
 
-const overlay = document.getElementById("overlay");
-const overlayTitle = document.getElementById("overlayTitle");
-const overlayMessage = document.getElementById("overlayMessage");
-const startBtn = document.getElementById("startBtn");
-const pauseBtn = document.getElementById("pauseBtn");
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const levelText = $("level");
+const scoreText = $("score");
+const bestText = $("bestScore");
+const spoolText = $("spool");
+const seamsText = $("seams");
+
+const spoolFill = $("spoolFill");
+const seamFill = $("seamFill");
+
+const overlay = $("overlay");
+const overlayTitle = $("overlayTitle");
+const overlayMessage = $("overlayMessage");
+const startBtn = $("startBtn");
+const pauseBtn = $("pauseBtn");
+const nextBtn = $("nextBtn");
+const gameStatus = $("gameStatus");
 
 let level = 1;
 let score = 0;
-const storedBestScore = Number(localStorage.getItem("loomBobbinBestScore"));
-let bestScore = Number.isFinite(storedBestScore) ? storedBestScore : 0;
+let best = Number(localStorage.getItem("loomBobbinBestScore")) || 0;
+
 let spool = 100;
 let seams = 0;
 let targetSeams = 5;
@@ -29,606 +31,767 @@ let targetSeams = 5;
 let running = false;
 let paused = false;
 let gameEnded = false;
+
+let lastTime = 0;
 let animationId = null;
-let startAction = startGame;
+let windCooldown = 0;
+let phaseTimer = 0;
+let barrierPhase = 0;
 
-let shuttle = {
-    x: 450,
-    y: 350,
-    radius: 24,
-    speed: 5
-};
-
-let bobbins = [
-    { x: 280, y: 350, radius: 27 },
-    { x: 620, y: 350, radius: 27 }
-];
+let moveLeft = false;
+let moveRight = false;
 
 let thread = [];
 let obstacles = [];
 let particles = [];
 
-let barrierPhase = 0;
-let phaseTimer = 0;
-let windCooldown = 0;
-let moveLeft = false;
-let moveRight = false;
-let lastTime = 0;
-
 const colors = ["#ef5555", "#f0ad45", "#48d9dc"];
 
-function resetGame() {
-    level = 1;
-    score = 0;
-    setupLevel();
-}
+const shuttle = {
+x: 450,
+y: 350,
+speed: 300
+};
 
-function setupLevel() {
-    running = false;
-    paused = false;
-    gameEnded = false;
-    pauseBtn.disabled = true;
+const bobbins = [
+{ x: 280, y: 350, radius: 27 },
+{ x: 620, y: 350, radius: 27 }
+];
 
-    spool = 100;
-    seams = 0;
-    shuttle.x = 450;
+function resetLevel() {
 
-    thread = [];
-    particles = [];
-    obstacles = [];
+running = false;
+paused = false;
+gameEnded = false;
 
-    barrierPhase = 0;
-    phaseTimer = 0;
-    windCooldown = 0;
-    moveLeft = false;
-    moveRight = false;
+spool = 100;
+seams = 0;
 
-    if (level === 1) {
-        targetSeams = 5;
-    } else {
-        targetSeams = 8;
+shuttle.x = 450;
 
-        for (let i = 0; i < 5; i++) {
-            obstacles.push({
-                x: 120 + i * 150,
-                y: 180 + Math.random() * 100,
-                width: 90,
-                height: 15,
-                speed: 1.5 + Math.random() * 2
-            });
-        }
+thread = [];
+particles = [];
+obstacles = [];
+
+windCooldown = 0;
+phaseTimer = 0;
+barrierPhase = 0;
+
+targetSeams = level === 1 ? 5 : 8;
+
+moveLeft = false;
+moveRight = false;
+
+if (level === 2) {
+
+    for (let i = 0; i < 5; i++) {
+
+        obstacles.push({
+            x: 120 + i * 160,
+            y: 210 + Math.random() * 100,
+            width: 90,
+            speed: 90 + Math.random() * 80
+        });
+
     }
 
-    updateHUD();
-    draw();
+}
 
-    overlay.style.display = "flex";
-    overlayTitle.textContent = "LEVEL " + level;
-    overlayMessage.textContent =
-        level === 1
-        ? "Welcome to the weaving loft! Complete 5 seams."
-        : "Final challenge! Avoid tangled warp threads and complete 8 seams.";
+pauseBtn.disabled = true;
+pauseBtn.textContent = "Ⅱ PAUSE";
+nextBtn.disabled = true;
 
-    startBtn.textContent = "START LEVEL " + level;
-    startAction = startGame;
-    gameStatus.textContent = "Complete " + targetSeams + " seams to finish this level.";
+updateHUD();
+draw();
+
+overlay.style.display = "flex";
+
+overlayTitle.textContent = "LEVEL " + level;
+
+overlayMessage.textContent =
+    level === 1
+    ? "Complete 5 seams. Avoid dangerous barriers!"
+    : "Final challenge! Avoid tangled threads and complete 8 seams.";
+
+startBtn.textContent = "START LEVEL " + level;
+
+gameStatus.textContent = "Complete " + targetSeams + " seams!";
+
 }
 
 function updateHUD() {
-    levelText.textContent = level;
-    scoreText.textContent = score;
-    bestScoreText.textContent = bestScore;
-    spoolText.textContent = Math.ceil(spool);
-    seamsText.textContent = seams + "/" + targetSeams;
 
-    spoolFill.style.width = spool + "%";
-    spoolFill.parentElement.setAttribute("aria-valuenow", Math.round(spool));
-    seamFill.style.width = (seams / targetSeams) * 100 + "%";
-    seamFill.parentElement.setAttribute("aria-valuemax", targetSeams);
-    seamFill.parentElement.setAttribute("aria-valuenow", seams);
+levelText.textContent = level;
+scoreText.textContent = score;
+bestText.textContent = best;
 
-    if (spool > 50) {
-        spoolFill.style.background = "#55d68b";
-    } else if (spool > 25) {
-        spoolFill.style.background = "#f0ad45";
-    } else {
-        spoolFill.style.background = "#ef5555";
-    }
+spoolText.textContent = Math.ceil(spool);
+seamsText.textContent = seams + "/" + targetSeams;
+
+spoolFill.style.width = spool + "%";
+
+seamFill.style.width =
+    (seams / targetSeams * 100) + "%";
+
+if (spool > 50) {
+    spoolFill.style.background = "#55d68b";
+} else if (spool > 25) {
+    spoolFill.style.background = "#f0ad45";
+} else {
+    spoolFill.style.background = "#ef5555";
+}
+
 }
 
 function startGame() {
-    if (gameEnded) return;
 
-    paused = false;
-    running = true;
-    lastTime = 0;
-    overlay.style.display = "none";
-    pauseBtn.disabled = false;
-    pauseBtn.textContent = "Ⅱ PAUSE";
+if (gameEnded || running) return;
 
-    cancelAnimationFrame(animationId);
-    animationId = requestAnimationFrame(gameLoop);
+running = true;
+paused = false;
+
+overlay.style.display = "none";
+
+pauseBtn.disabled = false;
+pauseBtn.textContent = "Ⅱ PAUSE";
+
+lastTime = 0;
+
+cancelAnimationFrame(animationId);
+
+animationId = requestAnimationFrame(gameLoop);
+
 }
 
 function togglePause() {
-    if (running) {
-        running = false;
-        paused = true;
-        cancelAnimationFrame(animationId);
-        overlayTitle.textContent = "GAME PAUSED";
-        overlayMessage.textContent = "Take a breather. Resume when you are ready.";
-        startBtn.textContent = "RESUME GAME";
-        overlay.style.display = "flex";
-        pauseBtn.textContent = "▶ RESUME";
-        return;
-    }
 
-    if (paused) startGame();
+if (running) {
+
+    running = false;
+    paused = true;
+
+    cancelAnimationFrame(animationId);
+
+    overlayTitle.textContent = "GAME PAUSED";
+    overlayMessage.textContent = "Press resume to continue.";
+
+    startBtn.textContent = "RESUME GAME";
+
+    overlay.style.display = "flex";
+
+    pauseBtn.textContent = "▶ RESUME";
+
+} else if (paused) {
+
+    startGame();
+
 }
+
+}
+
+// BACKGROUND
 
 function drawBackground() {
-    const gradient = ctx.createLinearGradient(0, 0, 0, 520);
-    gradient.addColorStop(0, "#684b4d");
-    gradient.addColorStop(1, "#35252f");
 
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 900, 520);
+const gradient = ctx.createLinearGradient(0, 0, 0, 520);
 
-    // Wooden beams
-    ctx.fillStyle = "#9b7049";
-    ctx.fillRect(0, 55, 900, 15);
-    ctx.fillRect(0, 475, 900, 18);
+gradient.addColorStop(0, "#684b4d");
+gradient.addColorStop(1, "#35252f");
 
-    // Ceiling decorations
-    for (let i = 0; i < 9; i++) {
-        ctx.fillStyle = "#d5a85f";
-        ctx.fillRect(i * 110 + 20, 20, 5, 40);
-    }
+ctx.fillStyle = gradient;
+ctx.fillRect(0, 0, 900, 520);
 
-    // Floor
-    ctx.fillStyle = "#64432f";
-    ctx.fillRect(0, 490, 900, 30);
+ctx.fillStyle = "#9b7049";
 
-    ctx.fillStyle = "#e8c18b";
-    ctx.font = "bold 22px Arial";
-    ctx.fillText("THE TAPESTRY WEAVING LOFT", 280, 35);
+ctx.fillRect(0, 55, 900, 15);
+ctx.fillRect(0, 475, 900, 18);
 
-    // Decorative warp threads
-    for (let i = 0; i < 13; i++) {
-        ctx.strokeStyle = "rgba(240,210,160,0.18)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(i * 75, 80);
-        ctx.lineTo(i * 75, 465);
-        ctx.stroke();
-    }
+ctx.fillStyle = "#64432f";
+ctx.fillRect(0, 490, 900, 30);
+
+ctx.fillStyle = "#e8c18b";
+ctx.font = "bold 22px Arial";
+
+ctx.fillText("THE TAPESTRY WEAVING LOFT", 280, 35);
+
+for (let i = 0; i < 13; i++) {
+
+    ctx.strokeStyle = "rgba(240,210,160,0.18)";
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.moveTo(i * 75, 80);
+    ctx.lineTo(i * 75, 465);
+    ctx.stroke();
+
 }
+
+}
+
+// BOBBINS
 
 function drawBobbins() {
-    bobbins.forEach((bobbin, index) => {
-        ctx.beginPath();
-        ctx.arc(bobbin.x, bobbin.y, bobbin.radius, 0, Math.PI * 2);
-        ctx.fillStyle = "#d49a52";
-        ctx.fill();
 
-        ctx.strokeStyle = "#ffe0a1";
-        ctx.lineWidth = 5;
-        ctx.stroke();
+bobbins.forEach((bobbin, index) => {
 
-        ctx.beginPath();
-        ctx.arc(bobbin.x, bobbin.y, 12, 0, Math.PI * 2);
-        ctx.fillStyle = "#6a3c37";
-        ctx.fill();
-
-        ctx.fillStyle = "white";
-        ctx.font = "bold 13px Arial";
-        ctx.fillText("B" + (index + 1), bobbin.x - 8, bobbin.y + 5);
-    });
-}
-
-function drawShuttle() {
-    ctx.save();
-
-    ctx.translate(shuttle.x, shuttle.y);
-
-    ctx.fillStyle = "#e2ad62";
     ctx.beginPath();
-    ctx.moveTo(-35, 0);
-    ctx.lineTo(-20, -19);
-    ctx.lineTo(25, -19);
-    ctx.lineTo(38, 0);
-    ctx.lineTo(25, 19);
-    ctx.lineTo(-20, 19);
-    ctx.closePath();
+
+    ctx.arc(
+        bobbin.x,
+        bobbin.y,
+        bobbin.radius,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fillStyle = "#d49a52";
     ctx.fill();
 
-    ctx.strokeStyle = "#fff0bf";
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#ffe0a1";
+    ctx.lineWidth = 5;
     ctx.stroke();
-
-    ctx.fillStyle = "#744633";
-    ctx.fillRect(-13, -6, 27, 12);
-
-    ctx.restore();
-}
-
-function drawThread() {
-    if (thread.length < 2) return;
 
     ctx.beginPath();
-    ctx.moveTo(thread[0].x, thread[0].y);
 
-    for (let i = 1; i < thread.length; i++) {
-        ctx.lineTo(thread[i].x, thread[i].y);
-    }
+    ctx.arc(
+        bobbin.x,
+        bobbin.y,
+        12,
+        0,
+        Math.PI * 2
+    );
 
-    ctx.strokeStyle = "#f4d3a0";
-    ctx.lineWidth = 5;
-    ctx.lineCap = "round";
-    ctx.stroke();
+    ctx.fillStyle = "#6a3c37";
+    ctx.fill();
 
-    thread.forEach(point => {
-        ctx.beginPath();
-        ctx.arc(point.x, point.y, 3, 0, Math.PI * 2);
-        ctx.fillStyle = "#fff0c2";
-        ctx.fill();
-    });
+    ctx.fillStyle = "white";
+    ctx.font = "bold 13px Arial";
+
+    ctx.fillText(
+        "B" + (index + 1),
+        bobbin.x - 8,
+        bobbin.y + 5
+    );
+
+});
+
 }
+
+// SHUTTLE
+
+function drawShuttle() {
+
+ctx.save();
+
+ctx.translate(shuttle.x, shuttle.y);
+
+ctx.fillStyle = "#e2ad62";
+
+ctx.beginPath();
+
+ctx.moveTo(-35, 0);
+ctx.lineTo(-20, -19);
+ctx.lineTo(25, -19);
+ctx.lineTo(38, 0);
+ctx.lineTo(25, 19);
+ctx.lineTo(-20, 19);
+
+ctx.closePath();
+ctx.fill();
+
+ctx.strokeStyle = "#fff0bf";
+ctx.lineWidth = 3;
+ctx.stroke();
+
+ctx.fillStyle = "#744633";
+ctx.fillRect(-13, -6, 27, 12);
+
+ctx.restore();
+
+}
+
+// THREAD
+
+function drawThread() {
+
+if (thread.length < 2) return;
+
+ctx.beginPath();
+
+ctx.moveTo(thread[0].x, thread[0].y);
+
+for (let point of thread) {
+    ctx.lineTo(point.x, point.y);
+}
+
+ctx.strokeStyle = "#f4d3a0";
+ctx.lineWidth = 5;
+ctx.lineCap = "round";
+
+ctx.stroke();
+
+}
+
+// BARRIERS
 
 function drawBarriers() {
-    const color = colors[barrierPhase];
 
-    ctx.fillStyle = color;
-    ctx.globalAlpha = 0.22;
-    ctx.fillRect(90, 110, 720, 22);
-    ctx.globalAlpha = 1;
+const color = colors[barrierPhase];
 
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(90, 110, 720, 22);
+ctx.fillStyle = color;
+ctx.globalAlpha = 0.25;
 
-    ctx.fillStyle = color;
-    ctx.font = "bold 18px Arial";
-    ctx.fillText(
-        ["RED - DANGER", "AMBER - SLOW", "CYAN - SAFE"][barrierPhase],
-        370,
-        100
-    );
+ctx.fillRect(90, 110, 720, 22);
+
+ctx.globalAlpha = 1;
+
+ctx.strokeStyle = color;
+ctx.lineWidth = 4;
+
+ctx.strokeRect(90, 110, 720, 22);
+
+ctx.fillStyle = color;
+ctx.font = "bold 18px Arial";
+
+ctx.fillText(
+    ["RED - DANGER", "AMBER - SLOW", "CYAN - SAFE"][barrierPhase],
+    370,
+    100
+);
+
 }
 
+// OBSTACLES
+
 function drawObstacles() {
-    obstacles.forEach(obstacle => {
-        ctx.save();
 
-        ctx.translate(obstacle.x, obstacle.y);
-        ctx.rotate(-0.08);
+obstacles.forEach(obstacle => {
 
-        ctx.strokeStyle = "#e8c6a2";
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(-obstacle.width / 2, 0);
-        ctx.bezierCurveTo(
-            -20, -25,
-            20, 25,
-            obstacle.width / 2, 0
-        );
-        ctx.stroke();
+    ctx.beginPath();
 
-        ctx.strokeStyle = "#9b4e52";
-        ctx.lineWidth = 2;
-        ctx.stroke();
+    ctx.moveTo(obstacle.x - 45, obstacle.y);
 
-        ctx.restore();
+    ctx.bezierCurveTo(
+        obstacle.x - 20,
+        obstacle.y - 25,
+        obstacle.x + 20,
+        obstacle.y + 25,
+        obstacle.x + 45,
+        obstacle.y
+    );
+
+    ctx.strokeStyle = "#e8c6a2";
+    ctx.lineWidth = 6;
+
+    ctx.stroke();
+
+    ctx.strokeStyle = "#9b4e52";
+    ctx.lineWidth = 2;
+
+    ctx.stroke();
+
+});
+
+}
+
+// PARTICLES
+
+function createParticles(x, y) {
+
+for (let i = 0; i < 5; i++) {
+
+    particles.push({
+        x: x + Math.random() * 20 - 10,
+        y: y + Math.random() * 20 - 10,
+        life: 25
     });
+
+}
+
 }
 
 function drawParticles() {
-    particles.forEach(particle => {
-        ctx.globalAlpha = particle.life / 30;
-        ctx.fillStyle = "#f8d68a";
-        ctx.beginPath();
-        ctx.arc(particle.x, particle.y, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-    });
+
+particles.forEach(p => {
+
+    ctx.globalAlpha = p.life / 25;
+
+    ctx.fillStyle = "#f8d68a";
+
+    ctx.beginPath();
+
+    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+
+    ctx.fill();
+
+    ctx.globalAlpha = 1;
+
+});
+
 }
 
 function draw() {
-    drawBackground();
-    drawBarriers();
-    drawThread();
-    drawBobbins();
-    drawObstacles();
-    drawShuttle();
-    drawParticles();
+
+drawBackground();
+drawBarriers();
+drawThread();
+drawBobbins();
+drawObstacles();
+drawShuttle();
+drawParticles();
+
 }
+
+// WIND THREAD
 
 function windThread() {
-    if (!running || windCooldown > 0) return;
 
-    windCooldown = 12;
+if (!running || windCooldown > 0) return;
 
-    // Wind direction and thread movement
-    const direction = shuttle.x < 450 ? -1 : 1;
+windCooldown = 12;
 
-    const point = {
-        x: shuttle.x,
-        y: shuttle.y
-    };
+const cost =
+    barrierPhase === 0 ? 3 :
+    barrierPhase === 1 ? 2.5 : 1.5;
 
-    thread.push(point);
+spool = Math.max(0, spool - cost);
 
-    if (thread.length > 35) {
-        thread.shift();
-    }
+thread.push({
+    x: shuttle.x,
+    y: shuttle.y
+});
 
-    // Wind costs spool
-    let cost = 1.5;
+if (thread.length > 8) {
+    thread.shift();
+}
 
-    if (barrierPhase === 1) cost = 2.5;
+shuttle.x += shuttle.x < 450 ? -18 : 18;
 
-    spool = Math.max(0, spool - cost - (barrierPhase === 0 ? 1.5 : 0));
-    if (spool === 0) {
-        updateHUD();
-        loseGame();
-        return;
-    }
+if (shuttle.x < 100 || shuttle.x > 800) {
+    shuttle.x = 450;
+}
 
-    // Move shuttle toward bobbin
-    shuttle.x += direction * 18;
+createParticles(shuttle.x, shuttle.y);
 
-    if (shuttle.x < 100 || shuttle.x > 800) {
-        shuttle.x = 450;
-    }
-
-    createParticles(shuttle.x, shuttle.y);
-
-    // Check if a seam is completed
-    if (thread.length >= 8) {
-        const success = Math.random() > 0.18;
-
-        if (success) {
-            seams++;
-            score += 100;
-            gameStatus.textContent = "Seam complete! Keep weaving.";
-            if (score > bestScore) {
-                bestScore = score;
-                localStorage.setItem("loomBobbinBestScore", String(bestScore));
-            }
-
-            thread = [];
-
-            shuttle.x = 450;
-
-            if (seams >= targetSeams) {
-                if (level === 1) {
-                    levelComplete();
-                } else {
-                    winGame();
-                }
-            }
-        } else {
-            thread = [];
-            shuttle.x = 450;
-            gameStatus.textContent = "The thread slipped. Wind again to start a new seam.";
-        }
-    }
-
+if (spool <= 0) {
     updateHUD();
+    loseGame();
+    return;
 }
 
-function createParticles(x, y) {
-    if (reducedMotion) return;
+if (thread.length >= 8) {
 
-    for (let i = 0; i < 6; i++) {
-        particles.push({
-            x: x + Math.random() * 20 - 10,
-            y: y + Math.random() * 20 - 10,
-            life: 30
-        });
+    seams++;
+    score += 100;
+
+    thread = [];
+    shuttle.x = 450;
+
+    gameStatus.textContent = "Great! Seam completed!";
+
+    if (score > best) {
+
+        best = score;
+
+        localStorage.setItem(
+            "loomBobbinBestScore",
+            String(best)
+        );
+
     }
-}
 
-function updateObstacles(delta) {
-    obstacles.forEach(obstacle => {
-        obstacle.x += obstacle.speed * delta;
+    if (seams >= targetSeams) {
 
-        if (obstacle.x > 850 || obstacle.x < 50) {
-            obstacle.speed *= -1;
+        if (level === 1) {
+            levelComplete();
+        } else {
+            winGame();
         }
 
-        const collision =
-            shuttle.x + 30 > obstacle.x - obstacle.width / 2 &&
-            shuttle.x - 30 < obstacle.x + obstacle.width / 2 &&
-            Math.abs(shuttle.y - obstacle.y) < 25;
+    }
 
-        if (collision) {
-            spool -= 0.08 * delta;
-        }
-    });
 }
+
+updateHUD();
+
+}
+
+// UPDATE
 
 function update(delta) {
-    if (!running) return;
 
-    if (moveLeft) {
-        shuttle.x -= shuttle.speed * delta;
-    }
+if (!running) return;
 
-    if (moveRight) {
-        shuttle.x += shuttle.speed * delta;
-    }
+const speedMultiplier = barrierPhase === 1 ? 0.55 : 1;
 
-    shuttle.x = Math.max(70, Math.min(830, shuttle.x));
-
-    phaseTimer += delta;
-
-    if (phaseTimer > 180) {
-        barrierPhase = (barrierPhase + 1) % 3;
-        phaseTimer = 0;
-    }
-
-    windCooldown = Math.max(0, windCooldown - delta);
-
-    updateObstacles(delta);
-
-    particles.forEach(particle => {
-        particle.life -= delta;
-        particle.y -= delta;
-    });
-
-    particles = particles.filter(p => p.life > 0);
-
-    // Gradually consume spool
-    spool -= (level === 1 ? 0.015 : 0.025) * delta;
-
-    if (spool <= 0) {
-        spool = 0;
-        loseGame();
-    }
-
-    updateHUD();
+if (moveLeft) {
+    shuttle.x -= shuttle.speed * delta * speedMultiplier;
 }
 
+if (moveRight) {
+    shuttle.x += shuttle.speed * delta * speedMultiplier;
+}
+
+shuttle.x = Math.max(70, Math.min(830, shuttle.x));
+
+phaseTimer += delta;
+
+if (phaseTimer >= 180) {
+
+    barrierPhase = (barrierPhase + 1) % 3;
+
+    phaseTimer = 0;
+
+}
+
+windCooldown = Math.max(0, windCooldown - delta);
+
+obstacles.forEach(obstacle => {
+
+    obstacle.x += obstacle.speed * delta;
+
+    if (obstacle.x > 850 || obstacle.x < 50) {
+        obstacle.speed *= -1;
+    }
+
+    const collision =
+        Math.abs(shuttle.x - obstacle.x) < 60 &&
+        Math.abs(shuttle.y - obstacle.y) < 30;
+
+    if (collision) {
+        spool -= 0.15 * delta;
+        gameStatus.textContent = "Careful! Tangled thread detected!";
+    }
+
+});
+
+particles.forEach(p => {
+    p.life -= delta;
+    p.y -= delta;
+});
+
+particles = particles.filter(p => p.life > 0);
+
+spool -= (level === 1 ? 0.012 : 0.018) * delta;
+
+if (spool <= 0) {
+
+    spool = 0;
+    loseGame();
+
+}
+
+updateHUD();
+
+}
+
+// GAME LOOP
+
 function gameLoop(timestamp) {
-    if (!running) return;
 
-    const delta = lastTime ? Math.min((timestamp - lastTime) / 16.67, 2) : 1;
-    lastTime = timestamp;
+if (!running) return;
 
-    update(delta);
-    draw();
+const delta = lastTime
+    ? Math.min((timestamp - lastTime) / 16.67, 2)
+    : 1;
 
+lastTime = timestamp;
+
+update(delta);
+draw();
+
+if (running) {
     animationId = requestAnimationFrame(gameLoop);
 }
 
-function levelComplete() {
-    running = false;
-    pauseBtn.disabled = true;
-
-    overlay.style.display = "flex";
-    overlayTitle.textContent = "LEVEL COMPLETED!";
-    overlayMessage.textContent =
-        "Excellent weaving! You completed all the seam patterns.";
-
-    startBtn.textContent = "PLAY LEVEL 2";
-
-    startAction = () => {
-        level = 2;
-        setupLevel();
-        startGame();
-    };
 }
+
+// LEVEL COMPLETE
+
+function levelComplete() {
+
+running = false;
+
+pauseBtn.disabled = true;
+nextBtn.disabled = false;
+
+overlayTitle.textContent = "LEVEL 1 COMPLETED!";
+
+overlayMessage.textContent =
+    "Excellent weaving! You completed all 5 seams.";
+
+startBtn.textContent = "CONTINUE";
+
+overlay.style.display = "flex";
+
+gameStatus.textContent = "Level 1 completed!";
+
+}
+
+// WIN
 
 function winGame() {
-    running = false;
-    gameEnded = true;
-    pauseBtn.disabled = true;
 
-    overlay.style.display = "flex";
-    overlayTitle.textContent = "🏆 YOU WIN!";
-    overlayMessage.textContent =
-        "You mastered the Loom Bobbin adventure! Final score: " + score;
+running = false;
+gameEnded = true;
 
-    startBtn.textContent = "PLAY AGAIN";
-    startAction = () => {
-        resetGame();
-        startGame();
-    };
+pauseBtn.disabled = true;
+nextBtn.disabled = true;
+
+overlayTitle.textContent = "🏆 YOU WIN!";
+
+overlayMessage.textContent =
+    "You mastered Loom Bobbin! Final score: " + score;
+
+startBtn.textContent = "PLAY AGAIN";
+
+overlay.style.display = "flex";
+
+gameStatus.textContent = "Congratulations! You won!";
+
 }
+
+// GAME OVER
 
 function loseGame() {
-    running = false;
-    gameEnded = true;
-    pauseBtn.disabled = true;
 
-    overlay.style.display = "flex";
-    overlayTitle.textContent = "GAME OVER";
-    overlayMessage.textContent =
-        "Your spool is empty! Final score: " + score;
+running = false;
+gameEnded = true;
 
-    startBtn.textContent = "RESTART GAME";
+cancelAnimationFrame(animationId);
 
-    startAction = () => {
-        resetGame();
-        startGame();
-    };
+pauseBtn.disabled = true;
+nextBtn.disabled = true;
+
+overlayTitle.textContent = "GAME OVER";
+
+overlayMessage.textContent =
+    "Your spool is empty! Final score: " + score;
+
+startBtn.textContent = "RESTART GAME";
+
+overlay.style.display = "flex";
+
+gameStatus.textContent = "Game over! Try again.";
+
 }
 
-// Keyboard controls
+// KEYBOARD
+
 document.addEventListener("keydown", e => {
-    if (e.code === "ArrowLeft") {
-        e.preventDefault();
-        moveLeft = true;
-    }
 
-    if (e.code === "ArrowRight") {
-        e.preventDefault();
-        moveRight = true;
-    }
+if (e.code === "ArrowLeft") {
+    e.preventDefault();
+    moveLeft = true;
+}
 
-    if (e.code === "Space") {
-        e.preventDefault();
-        windThread();
-    }
+if (e.code === "ArrowRight") {
+    e.preventDefault();
+    moveRight = true;
+}
 
-    if (e.code === "KeyP" && !e.repeat) togglePause();
+if (e.code === "Space") {
+    e.preventDefault();
+    windThread();
+}
+
+if (e.code === "KeyP" && !e.repeat) {
+    togglePause();
+}
+
 });
 
 document.addEventListener("keyup", e => {
-    if (e.code === "ArrowLeft") moveLeft = false;
-    if (e.code === "ArrowRight") moveRight = false;
+
+if (e.code === "ArrowLeft") moveLeft = false;
+
+if (e.code === "ArrowRight") moveRight = false;
+
 });
 
-// Mouse and button controls
-canvas.addEventListener("click", () => {
-    windThread();
+// BUTTON CONTROLS
+
+function setupMovement(id, direction) {
+
+const button = $(id);
+
+button.addEventListener("pointerdown", e => {
+
+    e.preventDefault();
+
+    if (direction === "left") moveLeft = true;
+    else moveRight = true;
+
 });
 
-[
-    { id: "leftBtn", direction: "left" },
-    { id: "rightBtn", direction: "right" }
-].forEach(({ id, direction }) => {
-    const button = document.getElementById(id);
-    const setMoving = moving => {
-        if (direction === "left") moveLeft = moving;
-        else moveRight = moving;
-    };
+["pointerup", "pointercancel", "pointerleave"].forEach(event => {
 
-    button.addEventListener("pointerdown", event => {
-        event.preventDefault();
-        button.setPointerCapture(event.pointerId);
-        setMoving(true);
+    button.addEventListener(event, () => {
+
+        if (direction === "left") moveLeft = false;
+        else moveRight = false;
+
     });
 
-    ["pointerup", "pointercancel", "lostpointercapture"].forEach(eventName => {
-        button.addEventListener(eventName, () => setMoving(false));
-    });
 });
 
-document.getElementById("windBtn").addEventListener("click", windThread);
+}
+
+setupMovement("leftBtn", "left");
+setupMovement("rightBtn", "right");
+
+$("windBtn").addEventListener("click", windThread);
+
 pauseBtn.addEventListener("click", togglePause);
-document.addEventListener("visibilitychange", () => {
-    if (document.hidden && running) togglePause();
-});
-window.addEventListener("blur", () => {
-    moveLeft = false;
-    moveRight = false;
-    if (running) togglePause();
-});
 
-document.getElementById("restartBtn").addEventListener("click", () => {
-    resetGame();
+$("restartBtn").addEventListener("click", () => {
+
+level = 1;
+score = 0;
+
+resetLevel();
+
 });
 
-document.getElementById("nextBtn").addEventListener("click", () => {
-    if (level === 1 && !gameEnded) {
-        level = 2;
-        setupLevel();
-    }
+nextBtn.addEventListener("click", () => {
+
+if (level === 1 && !running && !gameEnded) {
+
+    level = 2;
+    resetLevel();
+
+}
+
 });
 
-startBtn.addEventListener("click", () => startAction());
+startBtn.addEventListener("click", () => {
 
-// Initial screen
-setupLevel();
+if (level === 1 && seams >= targetSeams) {
+
+    level = 2;
+    resetLevel();
+    startGame();
+
+} else if (gameEnded) {
+
+    level = 1;
+    score = 0;
+
+    resetLevel();
+    startGame();
+
+} else {
+
+    startGame();
+
+}
+
+});
+
+// CANVAS CLICK
+
+canvas.addEventListener("click", windThread);
+
+// INITIAL SCREEN
+
+resetLevel();
